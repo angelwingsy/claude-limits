@@ -3,6 +3,7 @@
 // The crab dances while Claude is working anywhere on this Mac: it watches how many bytes arrive
 // from Anthropic's servers (never their content) and waits still when nothing is streaming.
 import Cocoa
+import ServiceManagement
 import SwiftUI
 import WebKit
 
@@ -22,6 +23,14 @@ final class Model: ObservableObject {
     @Published var frame = 0
     @Published var blink = false
     @Published var working = false
+    @Published var openAtLogin = SMAppService.mainApp.status == .enabled {
+        didSet {
+            guard openAtLogin != (SMAppService.mainApp.status == .enabled) else { return }
+            try? openAtLogin ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister()
+            let actual = SMAppService.mainApp.status == .enabled
+            if actual != openAtLogin { DispatchQueue.main.async { self.openAtLogin = actual } }
+        }
+    }
 
     var mood: Mascot.Mood {
         guard signedIn else { return .off }
@@ -174,6 +183,9 @@ struct PopupView: View {
             } else {
                 Text("Sign in to claude.ai to see your limits.").font(.callout)
             }
+            Toggle("Open at login", isOn: $model.openAtLogin)
+                .toggleStyle(.checkbox)
+                .font(.caption)
             HStack {
                 Button(model.signedIn ? "Usage page" : "Sign in", action: openPage)
                 Spacer()
@@ -458,6 +470,26 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         let rounded = date.map { Date(timeIntervalSinceReferenceDate: ($0.timeIntervalSinceReferenceDate / 60).rounded() * 60) }
         return Limit(pct: pct.doubleValue, resets: rounded)
     }
+}
+
+// `ClaudeLimits --icon <file.png>` draws the 1024 px app icon and exits; build.sh uses it.
+if let i = CommandLine.arguments.firstIndex(of: "--icon"), CommandLine.arguments.count > i + 1 {
+    let side = 1024, tile: CGFloat = 824, p: CGFloat = 28
+    let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: side, pixelsHigh: side, bitsPerSample: 8,
+                               samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                               colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+    rep.size = NSSize(width: side, height: side)
+    NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+    let inset = (CGFloat(side) - tile) / 2
+    let plate = NSBezierPath(roundedRect: NSRect(x: inset, y: inset, width: tile, height: tile), xRadius: 185, yRadius: 185)
+    NSGradient(starting: NSColor(red: 0.99, green: 0.97, blue: 0.94, alpha: 1),
+               ending: NSColor(red: 0.94, green: 0.90, blue: 0.84, alpha: 1))!.draw(in: plate, angle: -90)
+    let crab = Mascot.image(.awake, pixel: p)
+    crab.draw(in: NSRect(x: (CGFloat(side) - crab.size.width) / 2, y: (CGFloat(side) - crab.size.height) / 2 + p / 2,
+                         width: crab.size.width, height: crab.size.height))
+    NSGraphicsContext.current?.flushGraphics()
+    try! rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: CommandLine.arguments[i + 1]))
+    exit(0)
 }
 
 let app = NSApplication.shared
