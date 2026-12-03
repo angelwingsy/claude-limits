@@ -397,7 +397,18 @@ namespace ClaudeLimits
             blinkTimer.Start();
             unblinkTimer.Tick += (s, e) => { unblinkTimer.Stop(); Blink = false; UpdateUi(); };
 
-            InitWeb();
+            // `--demo` shows sample limits without contacting claude.ai, for screenshots and the launch test.
+            if (Environment.GetCommandLineArgs().Contains("--demo"))
+            {
+                Rows.Add(new Limit { Title = "Current session", Pct = 6, Resets = DateTime.Now.AddMinutes(141) });
+                Rows.Add(new Limit { Title = "This week", Pct = 67, Resets = DateTime.Now.AddDays(3) });
+                Rows.Add(new Limit { Title = "Fable this week", Pct = 84, Resets = DateTime.Now.AddDays(3) });
+                UpdateUi();
+            }
+            else
+            {
+                InitWeb();
+            }
 
             // `ClaudeLimits.exe --show` opens the pop-up by itself a few seconds after launch.
             if (Environment.GetCommandLineArgs().Contains("--show"))
