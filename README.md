@@ -34,7 +34,17 @@ open ~/Applications/"Claude Limits.app"
 
 Click the crab, choose **Sign in**, and log in to claude.ai in the window that opens. The login is remembered between launches.
 
-To start Claude Limits automatically, add it in **System Settings → General → Login Items**.
+To start Claude Limits automatically, tick **Open at login** in the pop-up.
+
+### Windows
+
+Requires Windows 10 or 11. Download `ClaudeLimits-Windows.zip` from [Releases](https://github.com/angelwingsy/claude-limits/releases), unzip it anywhere and run `ClaudeLimits.exe`. Keep the files in the zip together.
+
+The pixel Claude sits in the system tray, next to the clock. Windows may tuck it under the **^** arrow; drag it onto the taskbar to keep it in view. Click it for the pop-up, choose **Sign in**, and log in to claude.ai. Hover over it to read your session and weekly usage.
+
+The Windows version shows the same limits, reset times and moods. The mascot blinks but does not dance while Claude works, because Windows gives per-connection traffic only to apps that run as administrator.
+
+To build it yourself, install the [.NET SDK](https://dotnet.microsoft.com/download) and run `dotnet publish windows/ClaudeLimits.csproj -c Release -o out`.
 
 ## FAQ
 
@@ -78,6 +88,7 @@ The rule's numbers are constants at the top of `ActivityMonitor` in `main.swift`
 | --- | --- |
 | `main.swift` | The whole app: menu bar item, pop-up, pixel mascot and data fetching |
 | `build.sh` | Compiles it into `~/Applications/Claude Limits.app` |
+| `windows/Program.cs` | The Windows version: tray icon, pop-up and data fetching |
 
 ## Contributing
 
