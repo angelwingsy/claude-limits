@@ -398,6 +398,14 @@ namespace ClaudeLimits
             unblinkTimer.Tick += (s, e) => { unblinkTimer.Stop(); Blink = false; UpdateUi(); };
 
             InitWeb();
+
+            // `ClaudeLimits.exe --show` opens the pop-up by itself a few seconds after launch.
+            if (Environment.GetCommandLineArgs().Contains("--show"))
+            {
+                var show = new Timer { Interval = 6000 };
+                show.Tick += (s, e) => { show.Stop(); popup.ShowAtTray(); };
+                show.Start();
+            }
         }
 
         public Mood Mood
